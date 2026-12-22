@@ -29,7 +29,30 @@
   };
   var COVER_LABELS = { none: 'なし', mountain: '山', sea: '海', city: '街', train: '電車', onsen: '温泉' };
 
-  var api = { PACKING: PACKING, COVER_ART: COVER_ART, COVER_LABELS: COVER_LABELS };
+  // 開いた時点の例（保存したしおりが 1 つも無い端末だけに出す。Q-2272）。日付は main.js が開いた日から決める
+  // 場所は種類の名前、人は A さん、時刻・金額は切りのよい数（実際の施設・便・料金に見せない）
+  // 間に合わない予定は 1 日目の最初の 1 か所だけ（tests/sample.test.js で見る）
+  var SAMPLE = {
+    title: '海の町へ 1泊2日', cover: 'sea', members: ['Aさん', 'Bさん', 'Cさん'],
+    days: [
+      { items: [
+        { time: '10:00', place: '駅に集合', move: '電車', min: 60 },
+        { time: '10:30', place: '水族館', move: '徒歩', min: 20 },
+        { time: '13:00', place: '昼ごはん', move: 'バス', min: 30 },
+        { time: '15:00', place: '海辺の宿' },
+      ] },
+      { items: [
+        { time: '10:00', place: '朝市', move: '徒歩', min: 20 },
+        { time: '11:00', place: '展望台', move: 'バス', min: 30 },
+        { time: '12:00', place: '駅で解散' },
+      ] },
+    ],
+    packing: [{ name: '着替え' }, { name: '洗面用具' }, { name: '充電器・ケーブル' }, { name: '常備薬' }],
+    stays: [{ name: '海辺の宿' }],
+    budget: [{ name: '宿', amount: 30000, payer: 0 }, { name: '食事', amount: 12000, payer: 1 }],
+  };
+
+  var api = { SAMPLE: SAMPLE, PACKING: PACKING, COVER_ART: COVER_ART, COVER_LABELS: COVER_LABELS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Presets = api;
 })(this);

@@ -26,10 +26,19 @@
   // --- 状態 ---
   var data = C.normalizeStore(store.get('trips', null));   // { v, active, trips }
   var shared = null;   // 共有リンクで開いたしおり（保存するまでは data に入れない）
+  // 開いた時点の例（Q-2272）: 保存したしおりが 1 つも無い端末だけ。共有リンク・#new で開いた時は出さない
+  // 直すまでは data に入れず、保存もしない（adoptSample）。消すと白紙を保存するので、次からは出ない（startNew）
+  var sample = store.get('trips', null) === null && !/^#(s=|new$)/.test(location.hash) ? C.sampleTrip(P.SAMPLE, today()) : null;
   var mode = store.get('mode', 'a4') === 'booklet' ? 'booklet' : 'a4';
+
+  function today() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
 
   function cur() {
     if (shared) return shared;
+    if (sample) return sample;
     for (var i = 0; i < data.trips.length; i++) if (data.trips[i].id === data.active) return data.trips[i];
     return data.trips[0];
   }
@@ -37,6 +46,7 @@
   var saveTimer = null;
   function save(now) {
     if (shared) return;
+    if (sample) adoptSample();
     clearTimeout(saveTimer);
     var run = function () {
       saveTimer = null;
@@ -127,14 +137,33 @@
   }
 
   function renderTrips() {
-    $('sec-trips').hidden = !!shared;
+    $('sec-trips').hidden = !!(shared || sample);
     $('shared-banner').hidden = !shared;
+    $('sample-banner').hidden = !sample;
     var sel = $('trip-select');
     sel.innerHTML = data.trips.map(function (t) {
       return '<option value="' + esc(t.id) + '"' + (t.id === data.active ? ' selected' : '') + '>' + esc(tripLabel(t)) + '</option>';
     }).join('');
     $('trip-del').disabled = false;
     if (!C.tripsFull(data.trips.length)) { limitMsg('trip-limit', ''); limitMsg('shared-limit', ''); }   // 削除して上限を外れたら消す
+  }
+  // 例は、精算と印刷の見本まで開いて見せる。例でなくなったら見本は閉じる（直した内容と食い違うため）
+  function showSample() { $('sec-budget').open = true; togglePreview(true); }
+  // 例を直したら、その 1 枚を本人のしおりにする（data には最初の白紙しか無い）
+  function adoptSample() {
+    data.trips = [sample]; data.active = sample.id;
+    sample = null;
+    // 触っている欄が画面の中で動かないように、上と途中の高さが変わった分だけ戻す
+    var el = document.activeElement, y = el.getBoundingClientRect().top;
+    renderTrips();
+    togglePreview(false);
+    scrollBy({ top: el.getBoundingClientRect().top - y, behavior: 'instant' });
+  }
+  function closeSample() {
+    if (!sample) return;
+    sample = null;
+    $('sec-budget').open = false;
+    togglePreview(false);
   }
   // 上限の知らせ（D578）: 押したボタンの行のすぐ後の p.field-error に出す。text が空なら空にして hidden。返り値は出したか
   function limitMsg(id, text) {
@@ -1007,13 +1036,14 @@
   }
   addEventListener('resize', function () { if (!$('preview').hidden) previewScale(); });
 
-  $('preview-btn').addEventListener('click', function () {
-    var p = $('preview');
-    p.hidden = !p.hidden;
-    this.setAttribute('aria-expanded', String(!p.hidden));
-    this.textContent = p.hidden ? '印刷の見本を見る' : '印刷の見本を閉じる';
-    if (!p.hidden) renderPreview(); else p.innerHTML = '';
-  });
+  function togglePreview(open) {
+    var p = $('preview'), btn = $('preview-btn');
+    p.hidden = !open;
+    btn.setAttribute('aria-expanded', String(open));
+    btn.textContent = open ? '印刷の見本を閉じる' : '印刷の見本を見る';
+    if (open) renderPreview(); else p.innerHTML = '';
+  }
+  $('preview-btn').addEventListener('click', function () { togglePreview($('preview').hidden); });
 
   // =========================================================
   // 共有リンク（README「ツールを追加するとき」11。入力内容は # 以降）
@@ -1064,6 +1094,7 @@
   // 「自分のしおりを作る」（#new）: 共有の表示をやめて、白紙のしおりを開く
   function startNew() {
     shared = null;
+    closeSample();
     history.replaceState(null, '', location.pathname + location.search);
     var blank = data.trips.filter(isBlank)[0], msg = '白紙のしおりを開きました。';
     if (blank) data.active = blank.id;
@@ -1074,6 +1105,8 @@
     focusLater('f-title');
   }
 
+  $('sample-clear').addEventListener('click', startNew);
+
   function readHash() {
     var h = location.hash;
     if (h === '#new') { startNew(); return Promise.resolve(); }
@@ -1081,6 +1114,7 @@
     if (!m) return Promise.resolve();
     return C.decodeShare(m[1]).then(function (t) {
       if (!t) { showLoadMsg('共有リンクを読み込めませんでした。リンクが途中で切れていないか確かめてください。'); return; }
+      closeSample();
       shared = t;
       showLoadMsg('');
       renderAll();
@@ -1094,7 +1128,7 @@
   // data は localStorage の tabi-shiori_trips と同じ形。端末の中で作り、どこにも送信しない
   // =========================================================
   $('backup-export').addEventListener('click', function () {
-    save(true);
+    if (!sample) save(true);   // 例は本人のしおりではないので、書き出しでは保存しない
     var json = JSON.stringify(C.buildBackup(TOOL, { trips: data }), null, 2);
     var blob = new Blob([json], { type: 'application/json' });
     var a = document.createElement('a');
@@ -1116,6 +1150,7 @@
       if (!r.ok) { $('backup-msg').textContent = r.error; return; }
       var next = C.normalizeStore(r.data.trips);
       if (!confirm('今のしおり（' + data.trips.length + ' 件）を、ファイルのしおり（' + next.trips.length + ' 件）に置き換えます。よろしいですか？')) return;
+      closeSample();
       data = next; shared = null;
       history.replaceState(null, '', location.pathname + location.search);
       save(true); renderAll();
@@ -1127,6 +1162,7 @@
   // 起動
   // =========================================================
   renderAll();
+  if (sample) showSample();
   readHash().then(function () {
     growAll(main);
     document.documentElement.classList.remove('js-loading');

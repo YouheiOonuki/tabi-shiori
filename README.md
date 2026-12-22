@@ -13,6 +13,7 @@ yorozu-craft のツールの1つです（共通ルールは [youheioonuki.github
 - 予算・割り勘（合計・1 人あたり・立て替えの精算「誰が誰にいくら」）。傾斜をつけたいときは easy-split の共有形式（`#s=`）でメンバーと費用を渡して開く
 - 印刷: **A4 縦**と **A5 冊子**（A4 横に 2 ページずつ中綴じの順に面付け）。長い日は自動でページを分ける（見出しと最初の行は離さない）。印刷する項目の選択、最後のページの小さな「yorozu-craft.com/tabi-shiori/print/ で作成」（外せる）。印刷の見本（紙ごとの面付け）。**印刷に広告は出さない**（`@media print` で本文以外を隠す）
 - しおりを複数（30 件まで）持てる。新規・複製・削除
+- 開いた時点の例: `tabi-shiori_trips` が無い端末だけに、`presets.js` の `SAMPLE`（1泊2日）を出す。直すまで保存せず、直したら本人のしおりになる。「例を消して、自分のしおりを作る」か共有リンクの保存・ファイルの読み込みで消え、次からは出ない（「保存した内容をすべて消す」の後は初期状態なので、また出る）
 - 自動保存（`tabi-shiori_trips`、用紙の選択は `tabi-shiori_mode`）
 - ファイルへの書き出し・読み込み（決定 D31。`{ tool: 'tabi-shiori', version: 1, exportedAt, data: { trips } }`、`tabi-shiori-backup-YYYYMMDD.json`、1MB まで。読み込みは `normalizeStore` を通して確認のうえ置き換え）
 - 共有リンク `#s=`（しおりを短い配列に詰めて deflate-raw ＋ base64url。画像は入れない。宿の住所・電話と連絡先はチェックしたときだけ入れる。8,000 文字を超えたらファイルを勧める）。開いた人には「共有されたしおり」と出し、保存するまで自動保存しない。「自分のしおりを作る」（`#new`）で白紙のしおりを開く
@@ -44,7 +45,7 @@ yorozu-craft のツールの1つです（共通ルールは [youheioonuki.github
 | `index.html` | しおりの作成画面（本体） |
 | `guide.html` | 使い方・移動時間・印刷と PDF のコツ（冊子の折り方・片面プリンター・コンビニ）・割り勘・共有・よくある質問・ご利用上の注意・更新履歴 |
 | `calc.js` | 正規化・日付・移動時間・割り勘と精算・easy-split 形式・共有リンクの符号化・ページ分け・面付け・バックアップ（画面から切り離した純粋関数） |
-| `presets.js` | 定番の持ち物、表紙の絵柄（SVG） |
+| `presets.js` | 定番の持ち物、開いた時点の例、表紙の絵柄（SVG） |
 | `main.js` | 画面の制御・保存・印刷用のページ組み・共有リンク・書き出しと読み込み |
 | `screen.js` | 画面の部品（上端の固定バー・折りたたみの状態表示）。yorozu-template と同じもの（yorozu-plans の docs/SCREEN.md 1.2） |
 | `style.css` | 見た目（和紙風の配色、ダークモード対応）と印刷（`@page`・紙のレイアウト）。先頭の `yorozu-common:begin`〜`end` はサイト共通の部品とトークン（手で直さない。正本は youheioonuki.github.io の `tools/common/yorozu-common.css`、`tools/sync-common.mjs` で配る） |
@@ -52,6 +53,7 @@ yorozu-craft のツールの1つです（共通ルールは [youheioonuki.github
 | `favicon.svg` / `apple-touch-icon.png` / `og-image.png` | アイコン / ホーム画面用アイコン / SNS 共有用画像（1200×630） |
 | `sitemap.xml` | サイトマップ（robots.txt はドメイン直下で管理） |
 | `tests/calc.test.js` | 計算・共有リンク・ページ分け・面付けのテスト（`node --test tests/*.test.js`。`.github/workflows/test.yml` で push・PR のたびに自動実行） |
+| `tests/sample.test.js` | 開いた時点の例（日付・間に合わない所・精算・出す条件）のテスト |
 | `tests/band.test.js` | 1 日の時刻の帯の位置（`dayBand`）のテスト |
 | `tests/backup.test.js` | 書き出し・読み込み（`buildBackup` / `parseBackup`）のテスト |
 

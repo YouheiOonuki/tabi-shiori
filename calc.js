@@ -192,6 +192,12 @@
     d.setUTCDate(d.getUTCDate() + n);
     return d.toISOString().slice(0, 10);
   }
+  /** 開いた時点の例のしおり: 出発日は today の 4 週間後から見て最初の土曜（その日を含む）（いつ開いても先の日付になる） */
+  function sampleTrip(sample, today) {
+    var d = addDays(today, 28);
+    var start = addDays(d, 6 - new Date(d + 'T00:00:00Z').getUTCDay());
+    return normalizeTrip(Object.assign({}, sample, { start: start, end: addDays(start, sample.days.length - 1) }));
+  }
   /** 旅行の日数（出発日と帰着日から）。分からなければ 0 */
   function tripDays(start, end) {
     if (!isDate(start) || !isDate(end)) return 0;
@@ -682,7 +688,7 @@
 
   var api = {
     CREDIT: CREDIT, COVERS: COVERS, MOVES: MOVES, LIMITS: LIMITS, DAY_MIN: DAY_MIN, BAND_MIN_SPAN: BAND_MIN_SPAN, BAND_MOVE: BAND_MOVE, SHARE_MAX: SHARE_MAX, BACKUP_MAX_BYTES: BACKUP_MAX_BYTES,
-    tripsFull: tripsFull, emptyTrip: emptyTrip, normalizeTrip: normalizeTrip, normalizeStore: normalizeStore,
+    tripsFull: tripsFull, emptyTrip: emptyTrip, sampleTrip: sampleTrip, normalizeTrip: normalizeTrip, normalizeStore: normalizeStore,
     isDate: isDate, isTime: isTime, tripDays: tripDays, nightsLabel: nightsLabel, dateJa: dateJa, dayDate: dayDate, rangeJa: rangeJa,
     toMin: toMin, formatMin: formatMin, daySummary: daySummary, dayBand: dayBand, bandMoveTo: bandMoveTo, bandKeyTo: bandKeyTo, bandDragTo: bandDragTo, bandNearest: bandNearest, hhmm: hhmm, bandLabelStep: bandLabelStep, tripMoveTotal: tripMoveTotal,
     splitEven: splitEven, settle: settle, toEasySplit: toEasySplit, easySplitUrl: easySplitUrl,
