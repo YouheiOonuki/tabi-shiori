@@ -202,8 +202,12 @@ p.link-row > a:only-child { display: inline-flex; align-items: center; min-heigh
 .item { border-bottom: 1px solid var(--border); padding-bottom: var(--sp-3); margin-bottom: var(--sp-3); }
 .item:last-child { border-bottom: none; padding-bottom: 0; margin-bottom: 0; }
 .item-row { display: flex; gap: var(--sp-2); align-items: center; margin-bottom: var(--sp-2); }
-.item-row input[type="time"] { width: 7.4rem; flex: none; }
+.item-row input[type="time"] { width: 8.7rem; flex: none; padding-inline: 8px; }   /* 12 時間表示の「午前・午後」まで入る幅 */
 .item-row input[type="text"] { flex: 1; }
+@media (max-width: 374px) {   /* 場所の欄を 1 行に取る */
+  .item-row:has(input[type="time"]) { flex-wrap: wrap; justify-content: space-between; }
+  .item-row:has(input[type="time"]) input[type="text"] { order: 1; flex: 1 0 100%; }
+}
 .map-link { display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap); min-width: var(--tap); flex: none; padding: 0 var(--sp-1); }
 .move-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin-top: var(--sp-2); }
 .move-row select { width: auto; flex: 0 1 7.5rem; }

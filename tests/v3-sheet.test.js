@@ -1,5 +1,5 @@
 'use strict';
-// しおりの画面の v3（yorozu-plans D2215 の 6・D2223・Q-2578）: 皮の順、並びは今のまま、面に「印刷の見本を見る」が 1 つ（見本を開いてそこへ。アドレスは書き換えない）、
+// しおりの画面の v3（yorozu-plans D2215 の 6・D2223・Q-2578）: 皮の順、並びは今のまま、面に「印刷プレビューを見る」が 1 つ（見本を開いてそこへ。アドレスは書き換えない）、
 // 紙の字は画面の皮に引きずられない
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -18,10 +18,11 @@ test('頭・面・脚が v3。分野の色は持たない', () => {
   assert.ok(html.includes('<script src="./screen-v3.js"></script>'), '探す窓の script');
 });
 
-test('面に「印刷の見本を見る」が 1 つ。見本の所（#preview）を指す', () => {
+test('面に「印刷プレビューを見る」が 1 つ。見本の所（#preview）を指す', () => {
   const face = html.slice(at('<div class="v3-out">'), html.indexOf('</div>', at('<div class="v3-out">')));
-  assert.deepEqual([...face.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map((m) => [m[1], m[2]]), [['#preview', '印刷の見本を見る']]);
-  assert.equal(html.split('印刷の見本を見る').length, 2);
+  assert.deepEqual([...face.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map((m) => [m[1], m[2]]), [['#preview', '印刷プレビューを見る']]);
+  assert.equal(face.includes('登録不要'), false);
+  assert.equal(html.split('印刷プレビューを見る').length, 2);
   assert.match(html, /<div id="preview"[^>]*tabindex="-1"[^>]*hidden>/);
 });
 

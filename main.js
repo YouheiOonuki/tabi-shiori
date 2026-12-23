@@ -1044,7 +1044,7 @@
     if (open) renderPreview(); else p.innerHTML = '';
   }
   $('preview-btn').addEventListener('click', function () { togglePreview($('preview').hidden); });
-  // 面の「印刷の見本を見る」: 見本を開いて、その場所へ。アドレスの # は共有リンクが使うので書き換えない
+  // 面の「印刷プレビューを見る」: 見本を開いて、その場所へ。アドレスの # は共有リンクが使うので書き換えない
   $('to-preview').addEventListener('click', function (e) {
     e.preventDefault();
     if ($('preview').hidden) togglePreview(true);
