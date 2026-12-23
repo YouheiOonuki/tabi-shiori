@@ -147,7 +147,7 @@
     $('trip-del').disabled = false;
     if (!C.tripsFull(data.trips.length)) { limitMsg('trip-limit', ''); limitMsg('shared-limit', ''); }   // 削除して上限を外れたら消す
   }
-  // 例は、精算と印刷の見本まで開いて見せる。例でなくなったら見本は閉じる（直した内容と食い違うため）
+  // 例は、精算と印刷プレビューまで開いて見せる。例でなくなったら見本は閉じる（直した内容と食い違うため）
   function showSample() { $('sec-budget').open = true; togglePreview(true); }
   // 例を直したら、その 1 枚を本人のしおりにする（data には最初の白紙しか無い）
   function adoptSample() {
@@ -504,8 +504,8 @@
     $('budget-summary').innerHTML = html;
     var url = C.easySplitUrl(t, new URL('../easy-split/', location.href).href);
     $('es-wrap').innerHTML = url
-      ? '<a href="' + esc(url) + '" target="_blank" rel="noopener">傾斜割り勘（easy-split）で開く</a>：飲む人・飲まない人などで負担に差をつけたいときは、メンバーと費用をそのまま渡して計算できます。'
-      : '傾斜をつけて割り勘したいときは <a href="../easy-split/" target="_blank" rel="noopener">傾斜割り勘（easy-split）</a> へ。メンバーと費用を入れると、そのまま渡せます。';
+      ? '<a href="' + esc(url) + '" target="_blank" rel="noopener">割り勘（多め・少なめ）で開く</a>：飲む人・飲まない人などで負担に差をつけたいときは、メンバーと費用をそのまま渡して計算できます。'
+      : '人によって多め・少なめにしたいときは <a href="../easy-split/" target="_blank" rel="noopener">割り勘（多め・少なめ）</a> へ。メンバーと費用を入れると、そのまま渡せます。';
   }
 
   // =========================================================
@@ -1040,7 +1040,7 @@
     var p = $('preview'), btn = $('preview-btn');
     p.hidden = !open;
     btn.setAttribute('aria-expanded', String(open));
-    btn.textContent = open ? '印刷の見本を閉じる' : '印刷の見本を見る';
+    btn.textContent = open ? '印刷プレビューを閉じる' : '印刷プレビュー';
     if (open) renderPreview(); else p.innerHTML = '';
   }
   $('preview-btn').addEventListener('click', function () { togglePreview($('preview').hidden); });
