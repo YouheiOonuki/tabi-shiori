@@ -162,7 +162,7 @@
       </fieldset>
       <div class="btn-row">
         <button type="button" id="print" class="btn btn-primary">印刷する・PDF に保存</button>
-        <button type="button" id="preview-btn" class="btn" aria-expanded="false" aria-controls="preview">印刷の見本を見る</button>
+        <button type="button" id="preview-btn" class="btn" aria-expanded="false" aria-controls="preview">印刷プレビュー</button>
       </div>
       <div id="preview" class="preview" hidden></div>
       <details class="rels" id="opt-items">
@@ -239,7 +239,7 @@
       <summary>自由ページ: <span class="opt-state"></span></summary>
       <p class="hint">見出しと本文を、しおりの 1 ページとして印刷します。</p>
       <div id="free-pages"></div>
-      <button type="button" id="free-add" class="btn">ページを足す</button>
+      <button type="button" id="free-add" class="btn">ページを追加</button>
     </details>
 
     <!-- 9. 共有・保存（SCREEN.md 1.2 の 7） -->
@@ -259,7 +259,7 @@
       <div class="btn-row">
         <button type="button" id="backup-export" class="btn">ファイルに書き出す</button>
         <button type="button" id="backup-import" class="btn">ファイルから読み込む</button>
-        <button type="button" class="btn" data-reset-storage="tabi-shiori_">保存した内容をすべて消す（初期状態に戻す）</button>
+        <button type="button" class="btn" data-reset-storage="tabi-shiori_">保存したデータをすべて削除（初期状態に戻す）</button>
       </div>
       <input type="file" id="backup-file" accept=".json,application/json" hidden>
       <p id="backup-msg" class="small" aria-live="polite"></p>
@@ -277,7 +277,7 @@
         <li>持ち物は「定番から追加」で、基本・泊まり・子ども連れ・海外・温泉などをまとめて足します。空の項目は印刷されません。</li>
       </ul>
       <h3>しくみ</h3>
-      <p>移動時間は入力した値の足し算で、次の予定に間に合わないときは何分足りないかを出します。精算は受け取る額と払う額の多い人から順に組むので、送金は「人数 − 1」回以下です。負担に差をつけたいときは傾斜割り勘に渡せます。</p>
+      <p>移動時間は入力した値の足し算で、次の予定に間に合わないときは何分足りないかを出します。精算は受け取る額と払う額の多い人から順に組むので、送金は「人数 − 1」回以下です。負担に差をつけたいときは割り勘（多め・少なめ）に渡せます。</p>
       <h3>注意</h3>
       <p>入力はこのブラウザに自動で保存され、しおりは 30 件まで持てます。実際の時刻は乗換案内や交通機関の時刻表で確かめてください。</p>
     </details>
@@ -293,7 +293,7 @@
         <li><a href="../">yorozu-craft トップ</a></li>
         <li><a href="./" aria-current="page">旅のしおりメーカー</a></li>
         <li><a href="./guide.html">使い方・よくある質問</a></li>
-        <li><a href="../easy-split/">傾斜割り勘</a></li>
+        <li><a href="../easy-split/">割り勘（多め・少なめ）</a></li>
         <li><a href="../about.html">運営者情報</a></li>
         <li><a href="../privacy-policy.html">プライバシーポリシー</a></li>
       </ul>

@@ -263,7 +263,7 @@ details.rels[open] > summary { margin-bottom: var(--sp-2); }
 .fixbar-type { font-size: var(--fs-s); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .fixbar .btn { flex: none; margin: 0; }
 
-/* 印刷の見本 */
+/* 印刷プレビュー */
 .preview { margin-top: var(--sp-3); }
 .pv { margin: var(--sp-3) 0 var(--sp-4); }
 .pv figcaption { font-size: var(--fs-s); color: var(--muted); margin-top: var(--sp-1); }
