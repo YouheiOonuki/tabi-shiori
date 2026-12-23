@@ -18,7 +18,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#eef0f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#15191d" media="(prefers-color-scheme: dark)">
 
   <script type="application/ld+json">
@@ -42,6 +42,7 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./skin-v3.css">
   <!-- 画面を main.js が組み立てるまで本体を隠す（組み立て前の空の画面が一瞬出て、レイアウトがずれるのを防ぐ。3 秒で必ず出す） -->
   <script>document.documentElement.classList.add('js-loading');setTimeout(function(){document.documentElement.classList.remove('js-loading');},3000);</script>
   <style id="page-size">@page { size: A4 portrait; margin: 0; }</style>
@@ -54,12 +55,25 @@
     <button type="button" class="btn btn-primary" id="fixbar-print">印刷する</button>
   </div>
 
-  <header class="app-header">
-    <h1>旅のしおりメーカー</h1>
-    <p class="subtitle">登録不要・無料で印刷できる旅のしおり。行程に移動時間、持ち物、宿・連絡先、予算と割り勘まで。A4 と A5 冊子で印刷・PDF 保存。</p>
+  <header class="v3-head">
+    <a class="v3-logo" href="../">yorozu-craft</a>
+    <div class="yt-search" role="search" data-base="/" data-lazy>
+      <label for="yt-q" class="visually-hidden">何に困っていますか</label>
+      <div class="yt-row"><input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="親の医療費が高い、年末調整"><button type="button" class="yt-go">探す</button></div>
+      <ul id="yt-q-list" role="listbox" aria-label="道具の候補" hidden></ul>
+      <p class="yt-status visually-hidden" aria-live="polite"></p>
+      <p class="yt-empty" hidden>見つかりません。<a href="/all/">すべての道具を見る</a></p>
+    </div>
   </header>
 
-  <main class="app-main">
+  <main class="v3-sheet">
+
+    <div class="v3-out">
+      <h1>旅のしおりメーカー</h1>
+      <p>登録不要・無料で印刷できる旅のしおり。行程に移動時間、持ち物、宿・連絡先、予算と割り勘まで。A4 と A5 冊子で印刷・PDF 保存。</p>
+      <!-- 印刷プレビューを開いて、その場所へ（main.js） -->
+      <p class="to-preview"><a href="#preview" id="to-preview">印刷の見本を見る</a></p>
+    </div>
 
     <!-- data-keep: A2 の定型（登録不要・無料・入力は端末の外に出ない） -->
     <p class="badge" data-keep>登録不要・印刷は無料・入力はこの端末のブラウザにだけ保存し、外部に送信しません</p>
@@ -164,7 +178,7 @@
         <button type="button" id="print" class="btn btn-primary">印刷する・PDF に保存</button>
         <button type="button" id="preview-btn" class="btn" aria-expanded="false" aria-controls="preview">印刷プレビュー</button>
       </div>
-      <div id="preview" class="preview" hidden></div>
+      <div id="preview" class="preview" tabindex="-1" role="region" aria-label="印刷プレビュー" hidden></div>
       <details class="rels" id="opt-items">
         <summary>印刷する項目: <span class="opt-state"></span></summary>
         <fieldset class="field">
@@ -183,7 +197,7 @@
       <details class="rels" id="opt-howto">
         <summary>印刷の画面で選ぶもの: <span class="opt-state"></span></summary>
         <p class="small" id="print-help"></p>
-        <p class="small link-row"><a href="../print-help.html">スマホで印刷するには →</a></p>
+        <p class="small link-row"><a href="../print-help.html">スマホで印刷するには</a></p>
       </details>
     </section>
 
@@ -283,11 +297,11 @@
     </details>
     <!-- /about-tool -->
 
-    <p class="small center link-row"><a href="./guide.html">使い方・印刷のコツ・よくある質問</a></p>
+    <p class="small link-row"><a href="./guide.html">使い方・印刷のコツ・よくある質問</a></p>
 
   </main>
 
-  <footer class="app-footer">
+  <footer class="v3-foot">
     <nav class="footer-nav" aria-label="フッターナビゲーション">
       <ul>
         <li><a href="../">yorozu-craft トップ</a></li>
@@ -311,6 +325,7 @@
   <script src="./screen.js"></script>
   <script src="./reset-storage.js"></script>
   <script src="./main.js"></script>
+  <script src="./screen-v3.js"></script>
   <!-- Cloudflare Web Analytics（Cookie を使わないアクセス解析） --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
