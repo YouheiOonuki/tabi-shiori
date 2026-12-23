@@ -130,9 +130,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
    =========================== */
 
 /* JS が画面を組み立てるまで本体を隠す（index.html の head のスクリプト） */
-.js-loading .app-main { visibility: hidden; }
+.js-loading .v3-sheet { visibility: hidden; }
 
-.center { text-align: center; }
 .badge { font-size: var(--fs-s); margin-bottom: var(--sp-4); }
 .notice { margin-bottom: var(--sp-4); }
 .notice p + .btn-row, .notice h2 + .btn-row { margin-top: var(--sp-3); }
@@ -203,8 +202,12 @@ p.link-row > a:only-child { display: inline-flex; align-items: center; min-heigh
 .item { border-bottom: 1px solid var(--border); padding-bottom: var(--sp-3); margin-bottom: var(--sp-3); }
 .item:last-child { border-bottom: none; padding-bottom: 0; margin-bottom: 0; }
 .item-row { display: flex; gap: var(--sp-2); align-items: center; margin-bottom: var(--sp-2); }
-.item-row input[type="time"] { width: 7.4rem; flex: none; }
+.item-row input[type="time"] { width: 8.7rem; flex: none; padding-inline: 8px; }   /* 12 時間表示の「午前・午後」まで入る幅 */
 .item-row input[type="text"] { flex: 1; }
+@media (max-width: 374px) {   /* 場所の欄を 1 行に取る */
+  .item-row:has(input[type="time"]) { flex-wrap: wrap; justify-content: space-between; }
+  .item-row:has(input[type="time"]) input[type="text"] { order: 1; flex: 1 0 100%; }
+}
 .map-link { display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap); min-width: var(--tap); flex: none; padding: 0 var(--sp-1); }
 .move-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin-top: var(--sp-2); }
 .move-row select { width: auto; flex: 0 1 7.5rem; }
@@ -236,18 +239,6 @@ p.link-row > a:only-child { display: inline-flex; align-items: center; min-heigh
 
 /* 画面の部品（yorozu-template の style.css と同じ。SCREEN.md 1.2） */
 /* 折りたたみ（1 グループ 1 つの details）。summary の .opt-state に今の状態を出す（screen.js の detailsSummary） */
-details.card.opt { padding: 0 var(--sp-4); margin-bottom: var(--sp-3); }
-details.card.opt > summary { display: block; list-style: none; }
-details.card.opt > summary::-webkit-details-marker { display: none; }
-details.card.opt > summary::before { content: '▸'; color: var(--muted); margin-right: var(--sp-2); }
-details.card.opt[open] > summary::before { content: '▾'; }
-details.card.opt[open] { padding-bottom: var(--sp-4); }
-details.card.opt[open] > summary { border-bottom: 1px solid var(--border); margin-bottom: var(--sp-4); }
-/* カードの中の小さな折りたたみ（印刷する項目・印刷の画面で選ぶもの） */
-details.rels > summary { display: block; list-style: none; }
-details.rels > summary::-webkit-details-marker { display: none; }
-details.rels > summary::before { content: '▸'; color: var(--muted); margin-right: var(--sp-2); }
-details.rels[open] > summary::before { content: '▾'; }
 /* 並んだ折りたたみどうし・開いた summary と中身の間は 8px（Q-553） */
 details.rels + details.rels { margin-top: var(--sp-2); }
 details.rels[open] > summary { margin-bottom: var(--sp-2); }
@@ -263,6 +254,55 @@ details.rels[open] > summary { margin-bottom: var(--sp-2); }
 .fixbar-type { font-size: var(--fs-s); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .fixbar .btn { flex: none; margin: 0; }
 
+/* ===========================
+   v3 の皮（skin-v3.css）の上に置く、この画面だけの形（main.v3-sheet。yorozu-plans D2215 の 6: 並びは変えず、色・字・面だけ）
+   題は墨の面、節は箱で囲まず 1px の線で区切る。961px 以上は、左に節の見出し、右に中身
+   =========================== */
+@media screen {
+  .v3-sheet { padding: 0 var(--gut) 40px; }
+  .v3-sheet > .v3-out { margin: 0 calc(-1 * var(--gut)) var(--sp-6); padding: 14px var(--gut) 18px; }
+  .v3-sheet h1 { font-size: 19px; line-height: 1.45; }
+  .v3-sheet > .v3-out p { font-size: 15px; max-width: 46em; }
+  .v3-sheet > .card { border: 0; border-top: 1px solid var(--border); border-radius: 0; background: none; margin: 0; padding: var(--sp-6) 0; }
+  .v3-sheet > section.card:first-of-type { border-top: 0; padding-top: 0; }
+  .v3-sheet .card > h2 { font-size: 22px; }
+  .v3-sheet > details.card { padding-block: 0; }
+  .v3-sheet > details.card[open] { padding-bottom: var(--sp-6); }
+  .v3-sheet > details.card > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--sp-3); min-height: 60px; padding: 10px 36px 10px 0; position: relative; font-size: 18px; line-height: 1.45; list-style: none; }
+  .v3-sheet > details.card > summary h2 { font-size: 18px; line-height: 1.45; margin: 0; }
+  .v3-sheet > details.card > summary::-webkit-details-marker { display: none; }
+  .v3-sheet > details.card > summary::after { content: "＋" / ""; position: absolute; right: 0; top: 50%; translate: 0 -50%; font-weight: 700; }
+  .v3-sheet > details.card[open] > summary::after { content: "−" / ""; }
+  .v3-sheet details:not(.card) > summary { display: flex; align-items: center; gap: var(--sp-2); list-style: none; }
+  .v3-sheet details:not(.card) > summary::-webkit-details-marker { display: none; }
+  .v3-sheet details:not(.card) > summary::after { content: "＋" / ""; font-weight: 700; }
+  .v3-sheet details:not(.card)[open] > summary::after { content: "−" / ""; }
+  .v3-sheet .about-tool ul { padding-left: 1.3em; }
+  .v3-sheet .btn-primary { min-height: 52px; padding-inline: var(--sp-6); font-size: 18px; }
+}
+@media screen and (min-width: 961px) {
+  .v3-sheet { --side: clamp(240px, 27vw, 420px); }
+  .v3-sheet > .v3-out { padding-block: 28px 30px; margin-bottom: 40px; }
+  .v3-sheet h1 { font-size: clamp(30px, 3.3vw, 46px); line-height: 1.22; letter-spacing: -0.02em; }
+  .v3-sheet > .v3-out p { font-size: 18px; margin-top: var(--sp-2); }
+  .v3-sheet > .card { padding-left: var(--side); position: relative; }
+  .v3-sheet > .card > h2 { position: absolute; left: 0; width: calc(var(--side) - 48px); font-size: 26px; }
+  .v3-sheet > .card > :not(h2, summary) { max-width: 840px; }
+  .v3-sheet > details.card > summary { margin-left: calc(-1 * var(--side)); }
+}
+/* 墨の面が、暗い表示の地に溶けない色 */
+@media screen and (prefers-color-scheme: dark) { html:has(.v3-sheet) { --field: #323d45; } }
+@media screen {
+  .v3-sheet > .v3-out .to-preview { font-size: 17px; font-weight: 700; }
+  .to-preview a { display: inline-flex; align-items: center; min-height: var(--tap); }
+  .v3-sheet > .badge { border: 0; background: none; padding: 0; margin-bottom: var(--sp-4); }
+  .v3-sheet > .notice h2 { font-size: 20px; }
+  .v3-sheet > .notice { max-width: 46em; }
+  .preview { scroll-margin-top: 60px; }   /* 上端の固定バーに隠れない */
+  .preview:focus { outline: none; }
+  .fixbar { padding: 0 var(--gut); }
+}
+
 /* 印刷プレビュー */
 .preview { margin-top: var(--sp-3); }
 .pv { margin: var(--sp-3) 0 var(--sp-4); }
@@ -276,7 +316,8 @@ details.rels[open] > summary { margin-bottom: var(--sp-2); }
 #print-root, #measure { display: none; }
 #measure { display: block; position: absolute; left: -10000px; top: 0; visibility: hidden; }
 /* 印刷の紙の色は皮の明るい表示の値（紙は暗い表示でも白。SCREEN 5 章）。v1 の和紙の色から同じ役の皮の色に写した（K192 全巡回） */
-.paper { color: #222; font-family: "Noto Sans JP", "Noto Sans CJK JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif; line-height: 1.5; }
+.paper { color: #222; font-family: "Noto Sans JP", "Noto Sans CJK JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif; line-height: 1.5; font-weight: 400; word-break: normal; overflow-wrap: normal; }   /* 画面の皮（v3）の折り方と太さを紙に入れない */
+.paper :is(h1, h2, h3) { font-weight: 800; line-height: 1.4; letter-spacing: normal; }
 .paper a { color: inherit; text-decoration: none; }
 .sheet { background: #fff; overflow: hidden; position: relative; }
 .sheet-a4 { width: 210mm; height: 297mm; }

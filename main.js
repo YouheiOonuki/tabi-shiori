@@ -511,7 +511,7 @@
   // =========================================================
   // 入力
   // =========================================================
-  var main = document.querySelector('.app-main');
+  var main = document.querySelector('main');
 
   function onField(el) {
     var p = el.getAttribute('data-p');
@@ -1044,6 +1044,13 @@
     if (open) renderPreview(); else p.innerHTML = '';
   }
   $('preview-btn').addEventListener('click', function () { togglePreview($('preview').hidden); });
+  // 面の「印刷プレビューを見る」: 見本を開いて、その場所へ。アドレスの # は共有リンクが使うので書き換えない
+  $('to-preview').addEventListener('click', function (e) {
+    e.preventDefault();
+    if ($('preview').hidden) togglePreview(true);
+    $('preview').focus({ preventScroll: true });
+    $('preview').scrollIntoView({ block: 'start' });
+  });
 
   // =========================================================
   // 共有リンク（README「ツールを追加するとき」11。入力内容は # 以降）
