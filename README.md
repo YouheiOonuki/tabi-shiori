@@ -48,7 +48,7 @@ yorozu-craft のツールの1つです（共通ルールは [youheioonuki.github
 | `presets.js` | 定番の持ち物、開いた時点の例、表紙の絵柄（SVG） |
 | `main.js` | 画面の制御・保存・印刷用のページ組み・共有リンク・書き出しと読み込み |
 | `screen.js` | 画面の部品（上端の固定バー・折りたたみの状態表示）。yorozu-template と同じもの（yorozu-plans の docs/SCREEN.md 1.2） |
-| `style.css` | 見た目（和紙風の配色、ダークモード対応）と印刷（`@page`・紙のレイアウト）。先頭の `yorozu-common:begin`〜`end` はサイト共通の部品とトークン（手で直さない。正本は youheioonuki.github.io の `tools/common/yorozu-common.css`、`tools/sync-common.mjs` で配る） |
+| `style.css` | 見た目（`skin-v3.css` の皮の下。画面は `main.v3-sheet`: 墨の面に題、節は 1px の線で区切り、961px 以上は左に節の見出し・右に中身。ダークモード対応）と印刷（`@page`・紙のレイアウト）。先頭の `yorozu-common:begin`〜`end` はサイト共通の部品とトークン（手で直さない。正本は youheioonuki.github.io の `tools/common/yorozu-common.css`、`tools/sync-common.mjs` で配る） |
 | `404.html` | ツール配下の存在しない URL で出るページ（サイト共通のもの） |
 | `favicon.svg` / `apple-touch-icon.png` / `og-image.png` | アイコン / ホーム画面用アイコン / SNS 共有用画像（1200×630） |
 | `sitemap.xml` | サイトマップ（robots.txt はドメイン直下で管理） |
