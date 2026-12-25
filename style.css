@@ -364,6 +364,9 @@ details.rels[open] > summary { margin-bottom: var(--sp-2); }
 .paper .p-num { flex: none; font-variant-numeric: tabular-nums; }
 .paper .p-gap { margin-top: 2mm; }
 .paper .p-note { padding: 1mm 0; word-break: break-word; }
+/* 1 行ずつに分けた長い文（main.js の addText）: 行と行の間に余白と枠を入れない */
+.paper .p-part:not(.is-from) { padding-top: 0; border-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
+.paper .p-part:not(.is-to) { padding-bottom: 0; margin-bottom: 0; border-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 /* 自由ページの本文: 1 行ずつの塊（main.js で折った行）。空白と空行をそのまま出す */
 .paper .p-free { white-space: pre-wrap; overflow-wrap: anywhere; }
 .paper .p-free:empty::before { content: "\00a0"; }
