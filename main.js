@@ -827,7 +827,8 @@
   }
 
   // 印刷用の塊（ブロック）を作る。{ html, breakBefore, keepWithNext, skip, cont }
-  // cols: 自由ページの本文を折る 1 行の文字数（全角換算。buildPages で紙の幅から測る）
+  // cols(html): 本文 html の中の #measure-ch の 1 行に入る文字数（全角換算。buildPages で紙の幅から測る）
+  // split(): 1 ページに入らない塊を、1 行ずつの塊に分けた物（buildPages が入らない時だけ使う）
   function buildBlocks(t, cols) {
     var B = [];
     var breakNext = false;   // 自由ページのあとは新しいページから
@@ -836,14 +837,24 @@
       if (breakNext && !b.skip) { b.breakBefore = true; breakNext = false; }
       B.push(b);
     };
+    var CH = '<span id="measure-ch">ああああああああああ</span>';
+    // 長い文の塊: 入らない時は 1 行ずつに分け、次のページの先頭に「見出し（つづき）」を置く。wrap(行, 塊の class, 何行目か, 行の数) が 1 行分の HTML
+    var addText = function (text, title, wrap, whole) {
+      add(whole, { split: function () {
+        var lines = C.wrapText(text, cols(wrap(CH, '', 0, 1)));
+        return [{ html: '<h2 class="p-h">' + esc(title) + '（つづき）</h2>', skip: true }].concat(lines.map(function (ln, i) {
+          return { html: wrap(ln ? esc(ln) : '&nbsp;', ' p-part' + (i ? '' : ' is-from') + (i === lines.length - 1 ? ' is-to' : ''), i, lines.length) };
+        }));
+      } });
+    };
     // 自由ページ: 見出し＋本文を 1 ページから始め、本文は 1 行ずつの塊にしてページに詰める
     // （入りきらない分は次のページへ。次のページの先頭には「見出し（つづき）」を置く）
     var freePage = function (f) {
-      var lines = f.body.replace(/\s+$/, '') ? C.wrapText(f.body.replace(/\s+$/, ''), cols) : [];
+      var lines = f.body.replace(/\s+$/, '') ? C.wrapText(f.body.replace(/\s+$/, ''), cols('<div class="p-free">' + CH + '</div>')) : [];
       var cont;
       if (f.title) {
-        cont = B.length;
         add('<h2 class="p-h">' + esc(f.title) + '（つづき）</h2>', { skip: true });
+        cont = B[B.length - 1];
         add('<h2 class="p-h">' + esc(f.title) + '</h2>', { breakBefore: true, keepWithNext: lines.length > 0 });
       } else breakNext = true;
       lines.forEach(function (ln) { add('<div class="p-free">' + esc(ln) + '</div>', { cont: cont }); });
@@ -862,9 +873,13 @@
       day.items.forEach(function (it, ii) {
         var place = it.place ? (C.mapUrl(it.place) ? '<a href="' + esc(C.mapUrl(it.place)) + '">' + esc(it.place) + '</a>' : esc(it.place)) : '';
         var arrive = s.rows[ii].arrive && day.items[ii + 1] && !day.items[ii + 1].time ? '<span class="p-arr">（着 ' + esc(s.rows[ii].arrive) + ' ごろ）</span>' : '';
-        add('<div class="p-item"><div class="p-time">' + esc(it.time) + '</div><div class="p-body"><div class="p-place">' + place + '</div>' +
-          (it.memo ? '<div class="p-memo">' + nl2br(it.memo) + '</div>' : '') + '</div></div>' +
-          (ii < day.items.length - 1 ? moveText(it).replace('</div>', arrive + '</div>') : ''));
+        var next = ii < day.items.length - 1 ? moveText(it).replace('</div>', arrive + '</div>') : '';
+        var item = function (memo, cls, i, n) {
+          return '<div class="p-item' + cls + '"><div class="p-time">' + (i ? '' : esc(it.time)) + '</div><div class="p-body">' + (i ? '' : '<div class="p-place">' + place + '</div>') +
+            (memo ? '<div class="p-memo">' + memo + '</div>' : '') + '</div></div>' + (i === n - 1 ? next : '');
+        };
+        if (it.memo) addText(it.memo, dayTitle(t, di), item, item(nl2br(it.memo), '', 0, 1));
+        else add(item('', '', 0, 1));
       });
       if (!day.items.length) add('<div class="p-empty">（予定なし）</div>');
       if (s.total) add('<div class="p-total">この日の移動 ' + esc(C.formatMin(s.total)) + '</div>');
@@ -873,7 +888,11 @@
     var section = function (title, rows) {
       if (!rows.length) return;
       add('<h2 class="p-h">' + esc(title) + '</h2>', { keepWithNext: true });
-      rows.forEach(function (r) { if (typeof r === 'string') add(r); else add(r.html, { keepWithNext: r.keepWithNext }); });
+      rows.forEach(function (r) {
+        if (typeof r === 'string') add(r);
+        else if (r.wrap) addText(r.text, title, r.wrap, r.wrap(nl2br(r.text), '', 0, 1));
+        else add(r.html, { keepWithNext: r.keepWithNext });
+      });
     };
     if (t.print.packing) {
       var rows = [];
@@ -886,9 +905,12 @@
     }
     if (t.print.stays) {
       section('宿', t.stays.filter(function (x) { return x.name || x.addr || x.tel; }).map(function (x) {
-        return '<div class="p-card"><div class="p-strong">' + esc(x.name) + (x.checkin ? '<span class="p-sub">　チェックイン ' + esc(x.checkin) + '</span>' : '') + '</div>' +
-          (x.addr ? '<div>' + esc(x.addr) + '</div>' : '') + (x.tel ? '<div>電話 ' + esc(x.tel) + '</div>' : '') +
-          (x.memo ? '<div class="p-memo">' + nl2br(x.memo) + '</div>' : '') + '</div>';
+        var card = function (memo, cls, i) {
+          return '<div class="p-card' + cls + '">' + (i ? '' : '<div class="p-strong">' + esc(x.name) + (x.checkin ? '<span class="p-sub">　チェックイン ' + esc(x.checkin) + '</span>' : '') + '</div>' +
+            (x.addr ? '<div>' + esc(x.addr) + '</div>' : '') + (x.tel ? '<div>電話 ' + esc(x.tel) + '</div>' : '')) +
+            (memo ? '<div class="p-memo">' + memo + '</div>' : '') + '</div>';
+        };
+        return x.memo ? { text: x.memo, wrap: card } : card('', '', 0);
       }));
     }
     if (t.print.contacts) {
@@ -912,7 +934,9 @@
       }
     }
     if (t.print.notes && t.notes.trim()) {
-      section('メモ', t.notes.split(/\n{2,}/).map(function (para) { return '<p class="p-note">' + nl2br(para) + '</p>'; }));
+      section('メモ', t.notes.split(/\n{2,}/).map(function (para) {
+        return { text: para, wrap: function (html, cls) { return '<p class="p-note' + cls + '">' + html + '</p>'; } };
+      }));
     }
     return B;
   }
@@ -935,17 +959,34 @@
   function buildPages(t, m) {
     var box = $('measure');
     box.className = 'paper ' + (m === 'booklet' ? 'size-a5' : 'size-a4');
-    // 自由ページの本文の 1 行に入る全角の文字数（紙の本文の幅 ÷ 全角 1 文字の幅）
-    box.innerHTML = '<div class="pg"><div class="pg-body"><div class="blk"><span class="p-free" id="measure-ch">ああああああああああ</span></div></div></div>';
-    var ch = $('measure-ch'), cw = ch.getBoundingClientRect().width / 10;
-    var cols = cw > 0 ? Math.max(1, Math.floor(ch.parentNode.clientWidth / cw - 0.05)) : 30;
+    // 本文の 1 行に入る全角の文字数（紙の本文の幅 ÷ 全角 1 文字の幅）
+    var cols = function (html) {
+      box.innerHTML = '<div class="pg"><div class="pg-body"><div class="blk">' + html + '</div></div></div>';
+      var ch = $('measure-ch'), cw = ch.getBoundingClientRect().width / 10, cs = getComputedStyle(ch.parentNode);
+      return cw > 0 ? Math.max(1, Math.floor((ch.parentNode.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) / cw - 0.05)) : 30;
+    };
+    var cap, heights;
+    var measure = function (blocks) {
+      box.innerHTML = '<div class="pg"><div class="pg-body" id="measure-body">' + blocks.map(function (b) { return '<div class="blk">' + b.html + '</div>'; }).join('') + '</div></div>';
+      var body = $('measure-body');
+      cap = body.clientHeight;
+      heights = Array.prototype.map.call(body.children, function (el) { return el.getBoundingClientRect().height; });
+    };
     var blocks = buildBlocks(t, cols);
-    box.innerHTML = '<div class="pg"><div class="pg-body" id="measure-body">' + blocks.map(function (b) { return '<div class="blk">' + b.html + '</div>'; }).join('') + '</div></div>';
-    var body = $('measure-body');
-    var cap = body.clientHeight;
-    var heights = Array.prototype.map.call(body.children, function (el) { return el.getBoundingClientRect().height; });
+    measure(blocks);
+    // 見出しと合わせて 1 ページに入らない塊を、1 行ずつに分ける
+    var whole = blocks.length;
+    blocks = blocks.reduce(function (out, b, i) {
+      var head = i && blocks[i - 1].keepWithNext ? heights[i - 1] : 0;
+      if (!b.split || head + heights[i] <= cap) return out.concat(b);
+      var parts = b.split();
+      parts.slice(1).forEach(function (p) { p.cont = parts[0]; });
+      parts[1].breakBefore = b.breakBefore;
+      return out.concat(parts);
+    }, []);
+    if (blocks.length > whole) measure(blocks);
     box.innerHTML = '';
-    var groups = C.paginate(blocks.map(function (b, i) { return { h: heights[i], breakBefore: b.breakBefore, keepWithNext: b.keepWithNext, skip: b.skip, cont: b.cont }; }), cap);
+    var groups = C.paginate(blocks.map(function (b, i) { return { h: heights[i], breakBefore: b.breakBefore, keepWithNext: b.keepWithNext, skip: b.skip, cont: b.cont && blocks.indexOf(b.cont) }; }), cap);
     var pages = ['<div class="pg-body">' + coverHtml(t) + '</div>'];
     groups.forEach(function (g) {
       pages.push('<div class="pg-body">' + g.map(function (i) { return '<div class="blk">' + blocks[i].html + '</div>'; }).join('') + '</div>');
